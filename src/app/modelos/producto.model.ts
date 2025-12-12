@@ -1,10 +1,13 @@
+
 export interface Producto {
   id: number;
   nombre: string;
   descripcion: string;
   precio: number;
   imagen: string;
-  stock: number;            // agregado
-  disponibilidad?: boolean; //  calculada desde stock
-  cantidad?: number;        //  carrito
+  stock: number;
+  disponibilidad?: boolean; 
+  cantidad?: number;        
+  tipo?: string;            // Tipo para filtro de productos
+ 
 }

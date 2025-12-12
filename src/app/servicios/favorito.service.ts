@@ -7,19 +7,12 @@ import { Observable } from 'rxjs';
 })
 export class FavoritoService {
 
-  // URL base para todas las rutas relacionadas con "favoritos".
-  // En el backend deberías tener rutas como:
-  // GET    /favoritos
-  // POST   /favoritos/agregar
-  // DELETE /favoritos/eliminar/:id
+  // BASE SIN .php Y SIN /agregar
+  // La API está expuesta bajo /favoritos en el backend (evitar 404 en /favorites)
   private apiUrl = 'http://localhost/api_proyecto/public/favoritos';
 
   constructor(private http: HttpClient) {}
 
-  // -------------------------------------------------------------------
-  // Genera los headers con el token del usuario para llamadas protegidas.
-  // Se valida que localStorage exista (útil si Angular renderiza en servidor).
-  // -------------------------------------------------------------------
   private getAuthHeaders(): HttpHeaders {
     const token = (typeof localStorage !== 'undefined')
       ? localStorage.getItem('token') || ''
@@ -31,40 +24,38 @@ export class FavoritoService {
     });
   }
 
-  // =======================================================
-  // OBTENER TODOS LOS FAVORITOS DEL USUARIO
   // GET /favoritos
-  // =======================================================
   obtenerFavoritos(): Observable<any> {
+
     return this.http.get(this.apiUrl, {
       headers: this.getAuthHeaders()
     });
   }
 
-  // =======================================================
-  // AGREGAR UN PRODUCTO A FAVORITOS
-  // POST /favoritos/agregar
-  // Body: { id_producto: number }
-  // =======================================================
+  // POST /favoritos/toggle
+
+  // El backend internamente decide si agrega o quita
   agregarFavorito(producto: any): Observable<any> {
-    const body = { id_producto: producto.id };
+    // FavoriteController::toggleFavorite espera 'producto_id' o 'product_id'
+    const body = { producto_id: producto.id };
 
     return this.http.post(
-      `${this.apiUrl}/agregar`,
+      `${this.apiUrl}/toggle`,
       body,
       { headers: this.getAuthHeaders() }
     );
   }
 
-  // =======================================================
-  // ELIMINAR UN PRODUCTO DE FAVORITOS
-  // DELETE /favoritos/eliminar/:idProducto
-  // =======================================================
+  // Si quieres eliminar explícitamente, necesitarías una ruta DELETE que hoy NO existe.
+  // Por ahora, para quitar de favoritos, también deberías usar /favoritos/toggle con el mismo body.
+
   eliminarFavorito(idProducto: number): Observable<any> {
-    return this.http.delete(
-      `${this.apiUrl}/eliminar/${idProducto}`,
+    const body = { producto_id: idProducto };
+
+    return this.http.post(
+      `${this.apiUrl}/toggle`,
+      body,
       { headers: this.getAuthHeaders() }
     );
   }
-
 }

@@ -1,0 +1,42 @@
+
+<div class="container mt-4">
+  <h2 class="mb-4">Mis favoritos</h2>
+
+  <div *ngIf="cargando">Cargando favoritos...</div>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <div *ngIf="!cargando && !error && favoritos.length === 0" class="alert alert-info">
+    No tienes productos en favoritos.
+  </div>
+
+  <div class="row" *ngIf="!cargando && !error && favoritos.length > 0">
+    <div class="col-md-4 mb-3" *ngFor="let f of favoritos">
+      <div class="card h-100">
+        <img *ngIf="f.imagen" 
+             class="card-img-top"
+             [src]="'assets/' + f.imagen"
+             [alt]="f.nombre || f.producto?.nombre">
+
+        <div class="card-body">
+          <h5 class="card-title">{{ f.nombre || f.producto?.nombre }}</h5>
+          <p class="card-text">
+            {{ f.descripcion || f.producto?.descripcion }}
+          </p>
+          <p *ngIf="f.precio || f.producto?.precio">
+            <strong>Precio: </strong>
+            ${{ (f.precio || f.producto?.precio) | number:'1.2-2' }}
+          </p>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+          <button class="btn btn-sm btn-outline-danger" (click)="eliminarDeFavoritos(f)">
+            Quitar de favoritos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../servicios/product.service';
 import { CarritoService } from '../../servicios/carrito.service';
 import { FavoritoService } from '../../servicios/favorito.service';
@@ -8,69 +9,161 @@ import { Producto } from '../../modelos/producto.model';
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './productos.component.html',
   styleUrls: ['./productos.component.css']
 })
 export class ProductosComponent implements OnInit {
 
-  // Lista de productos obtenidos desde el backend.
+  // Lista de productos
   productos: Producto[] = [];
-
-  // Estado para mostrar un spinner o mensaje de carga.
+  productosFiltrados: Producto[] = [];
+  
+  // Filtros
+  filtroTipo: string = 'todos';
+  filtroMinPrecio: number | null = null;
+  filtroMaxPrecio: number | null = null;
+  filtroBusqueda: string = '';
+  ordenarPor: string = 'nombre';
+  
+  // Tipos disponibles para el filtro - AÑADIR ESTA PROPIEDAD
+  tiposDisponibles: string[] = ['todos', 'guitarra', 'amplificador', 'vinilo'];
+  
+  // Estados
   cargando = true;
-
-  // Texto para mostrar un error en la interfaz si algo falla.
   error = '';
 
   constructor(
-    // Servicio encargado de obtener productos desde el backend.
     private productService: ProductService,
-
-    // Servicio responsable de agregar productos al carrito y manejar su estado.
     private carritoService: CarritoService,
-
-    // Servicio encargado de gestionar los productos favoritos del usuario.
     private favoritoService: FavoritoService
   ) {}
 
-  // Método del ciclo de vida, se ejecuta al inicializar el componente.
   ngOnInit(): void {
-    this.cargarProductos(); // Carga inicial de productos.
+    this.cargarProductos();
   }
 
-  // Solicita al backend la lista completa de productos.
   cargarProductos(): void {
     this.productService.obtenerProductos().subscribe({
-
-      // Si la petición es exitosa:
-      next: (res: any) => {
-        this.productos = res;    // Se asigna la lista recibida.
-        this.cargando = false;   // Finaliza el estado de carga.
+      next: (res: Producto[]) => {
+        this.productos = res.map(producto => ({
+          ...producto,
+          disponibilidad: producto.stock > 0
+        }));
+        this.productosFiltrados = [...this.productos];
+        // Extraer tipos únicos de la base de datos si existen
+        this.extraerTiposDisponibles();
+        this.cargando = false;
       },
-
-      // Si ocurre un error:
       error: (err) => {
         console.error('Error al cargar productos:', err);
-        this.error = 'No se pudieron cargar los productos.'; // Mensaje visible al usuario.
+        this.error = 'No se pudieron cargar los productos.';
         this.cargando = false;
       }
     });
   }
 
-  // Agrega un producto al carrito llamando al servicio correspondiente.
-  agregarAlCarrito(producto: Producto): void {
-    this.carritoService.agregarAlCarrito(producto).subscribe({
-      next: () => console.log('Producto agregado'),
-      error: err => console.error(err)
-    });
+  // Método para extraer tipos únicos de productos
+  extraerTiposDisponibles(): void {
+    const productosConTipo = this.productos.filter(p => p.tipo);
+    if (productosConTipo.length > 0) {
+      const tipos = productosConTipo.map(p => p.tipo!).filter(Boolean);
+      const tiposUnicos = [...new Set(tipos)];
+      this.tiposDisponibles = ['todos', ...tiposUnicos];
+    }
   }
 
-  // Agrega un producto a la lista de favoritos del usuario.
+  // Método para aplicar filtros
+  aplicarFiltros(): void {
+    let filtrados = [...this.productos];
+
+    // Filtro por tipo
+    if (this.filtroTipo !== 'todos') {
+      filtrados = filtrados.filter(p => 
+        p.tipo ? p.tipo === this.filtroTipo : false
+      );
+    }
+
+    // Filtro por precio mínimo
+    if (this.filtroMinPrecio !== null && this.filtroMinPrecio > 0) {
+      const minPrecio = this.filtroMinPrecio; // Store in local variable to help TypeScript with type narrowing
+      filtrados = filtrados.filter(p => p.precio >= minPrecio);
+    }
+
+    // Filtro por precio máximo
+    if (this.filtroMaxPrecio !== null && this.filtroMaxPrecio > 0) {
+      const maxPrecio = this.filtroMaxPrecio; // Store in local variable to help TypeScript with type narrowing
+      filtrados = filtrados.filter(p => p.precio <= maxPrecio);
+    }
+
+    // Filtro por búsqueda
+    if (this.filtroBusqueda.trim() !== '') {
+      const busqueda = this.filtroBusqueda.toLowerCase().trim();
+      filtrados = filtrados.filter(p => 
+        p.nombre.toLowerCase().includes(busqueda) ||
+        p.descripcion.toLowerCase().includes(busqueda)
+      );
+    }
+
+    // Ordenar resultados
+    this.productosFiltrados = this.ordenarProductos(filtrados);
+  }
+
+  // Método para ordenar productos
+  ordenarProductos(productos: Producto[]): Producto[] {
+    const copia = [...productos];
+    
+    switch (this.ordenarPor) {
+      case 'precio-asc':
+        return copia.sort((a, b) => a.precio - b.precio);
+      case 'precio-desc':
+        return copia.sort((a, b) => b.precio - a.precio);
+      case 'nombre-asc':
+        return copia.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      case 'nombre-desc':
+        return copia.sort((a, b) => b.nombre.localeCompare(a.nombre));
+      default:
+        return copia;
+    }
+  }
+
+  // Método para limpiar filtros
+  limpiarFiltros(): void {
+    this.filtroTipo = 'todos';
+    this.filtroMinPrecio = null;
+    this.filtroMaxPrecio = null;
+    this.filtroBusqueda = '';
+    this.ordenarPor = 'nombre';
+    this.productosFiltrados = [...this.productos];
+  }
+
+  // Método para agregar al carrito
+  agregarAlCarrito(producto: Producto): void {
+    if (producto.stock > 0) {
+      this.carritoService.agregarAlCarrito(producto).subscribe({
+        next: () => {
+          console.log('Producto agregado al carrito');
+          alert('Producto agregado al carrito');
+        },
+        error: err => console.error(err)
+      });
+    } else {
+      alert('Producto no disponible');
+    }
+  }
+
+  // Método para agregar a favoritos
   agregarAFavoritos(producto: Producto): void {
-    this.favoritoService.agregarFavorito(producto).subscribe({
-      next: () => console.log('Agregado'),
-      error: (err) => console.error(err)
-    });
+    if (producto.stock > 0) {
+      this.favoritoService.agregarFavorito(producto).subscribe({
+        next: () => {
+          console.log('Producto agregado a favoritos');
+          alert('Producto agregado a favoritos');
+        },
+        error: (err) => console.error(err)
+      });
+    } else {
+      alert('Producto no disponible');
+    }
   }
 }

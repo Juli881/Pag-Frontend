@@ -20,6 +20,15 @@
         <label>Stock</label>
         <input formControlName="stock" type="number" class="input" />
       </div>
+
+      <div class="campo">
+        <label>Tipo</label>
+        <select formControlName="tipo" class="input">
+          <option value="guitarra">Guitarra</option>
+          <option value="amplificador">Amplificador</option>
+          <option value="vinilo">Vinilo</option>
+        </select>
+      </div>
     </div>
 
     <div class="campo">
@@ -69,7 +78,7 @@
 
           <td>
             <img *ngIf="p.imagen"
-                 [src]="'http://localhost/api_proyecto/public/uploads/' + p.imagen"
+                 [src]="'assets/' + p.imagen" 
                  class="thumb" />
           </td>
 
@@ -85,5 +94,4 @@
       </tbody>
     </table>
   </div>
-
 </div>

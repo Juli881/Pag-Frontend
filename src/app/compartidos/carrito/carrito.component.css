@@ -1,26 +1,110 @@
-.table {
-  margin-top: 20px;
-}
-
-.img-thumbnail {
-  border-radius: 5px; /* Bordes redondeados para las imágenes */
-}
-.thumb {
-  width: 50px;
-  height: 50px;
-  object-fit: cover;
+/* CONTENEDOR GENERAL */
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  background-color: #1e1e1e; /* fondo oscuro */
+  color: #f0f0f0; /* texto claro */
+  padding: 20px;
   border-radius: 8px;
 }
 
+/* TÍTULO PRINCIPAL */
 h2 {
-  margin-bottom: 20px; /* Espacio debajo del título */
+  margin-bottom: 20px;
+  color: #ffffff;
 }
 
-.btn {
-  margin-top: 10px; /* Espacio encima de los botones */
-}
-.btn {
-  margin-top: 10px; /* Espacio encima de los botones */
+/* TABLA */
+.table {
+  margin-top: 20px;
+  color: #f0f0f0;
+  background-color: #2a2a2a;
+  border-radius: 8px;
 }
 
-  
+.table th, .table td {
+  border-color: #444;
+  vertical-align: middle;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: #2e2e2e;
+}
+
+.table-striped > tbody > tr:nth-of-type(even) {
+  background-color: #262626;
+}
+
+/* IMÁGENES */
+.img-thumbnail, .thumb {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.thumb {
+  width: 50px;
+  height: 50px;
+  border: 1px solid #555;
+}
+
+/* INPUTS */
+input.form-control {
+  background-color: #3a3a3a;
+  color: #f0f0f0;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+/* BOTONES */
+.btn-primary {
+  background-color: #0066cc;
+  border-color: #005bb5;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #005bb5;
+  border-color: #004a99;
+}
+
+.btn-outline-danger {
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
+.btn-outline-danger:hover {
+  background-color: #ff6b6b;
+  color: #1e1e1e;
+  border-color: #ff6b6b;
+}
+
+.btn-danger {
+  background-color: #c0392b;
+  border-color: #a93226;
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background-color: #a93226;
+  border-color: #922b21;
+}
+
+/* TEXTOS Y RESUMEN */
+.text-end p, .text-end strong {
+  color: #f0f0f0;
+}
+
+.text-end p strong {
+  color: #ffffff;
+}
+
+.alert-info {
+  background-color: #2a2a2a;
+  color: #f0f0f0;
+  border-color: #444;
+}
+
+/* MARGENES */
+.btn {
+  margin-top: 10px;
+}

@@ -1,129 +1,103 @@
 import { Injectable, Inject, PLATFORM_ID, EventEmitter } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, tap } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-
-  // URL base del módulo de usuarios en tu backend.
   private apiUrl = 'http://localhost/api_proyecto/public/users';
-
-  // Indica si el código corre en navegador (true) o en servidor (false, en SSR).
   private isBrowser: boolean;
 
-  // Evento que notifica al resto de la aplicación que el usuario inició sesión.
-  // El NavComponent lo escucha para actualizar usuario + carrito.
   loginEvent = new EventEmitter<void>();
 
   constructor(
     private http: HttpClient,
-
-    // PLATFORM_ID permite saber si estamos en entorno browser o server-side.
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
-    // Determina si estamos en navegador para permitir el uso de localStorage.
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
-  // ---------------------------------------------------------
-  // LOGIN
-  // ---------------------------------------------------------
   login(credentials: { email: string; password: string }): Observable<any> {
+    const url = `${this.apiUrl}/login`;
+    
+    // CORRECCIÓN: Usar JSON en lugar de FormData
+    const body = JSON.stringify({
+      email: credentials.email.trim(),
+      password: credentials.password
+    });
+    
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    });
 
-    // Envía las credenciales al backend.
-    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
+    console.log('🔐 Login Request:', { 
+      url, 
+      email: credentials.email.trim(),
+      body: body 
+    });
 
-      // tap() permite ejecutar código colateral sin modificar la respuesta.
-      tap((response: any) => {
-
-        // Si hay token válido y estamos en navegador:
-        if (response?.token && this.isBrowser) {
-
-          // Guarda token en localStorage para mantener sesión.
-          localStorage.setItem('token', response.token);
-
-          // Guarda datos del usuario para usarlos en la app.
-          localStorage.setItem('usuario', JSON.stringify(response.usuario));
-
-          // Emite un evento global para que otros componentes reaccionen.
-          // El NavComponent escucha este evento para recargar usuario y carrito.
-          this.loginEvent.emit();
+    return this.http.post<any>(url, body, { headers }).pipe(
+      tap({
+        next: (response) => {
+          console.log('✅ Login exitoso', response);
+          if (response?.token && this.isBrowser) {
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('usuario', JSON.stringify(response.usuario));
+            this.loginEvent.emit();
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          console.error('❌ Error en login:', {
+            status: error.status,
+            error: error.error,
+            mensaje: error.error?.mensaje || 'Error desconocido'
+          });
+          throw error;
         }
+      }),
+      catchError((error: HttpErrorResponse) => {
+        return throwError(() => error);
       })
     );
   }
 
-  // ---------------------------------------------------------
-  // REGISTER
-  // ---------------------------------------------------------
-  register(usuario: { nombre: string; email: string; password: string; rol?: string }): Observable<any> {
-    // Envía datos del nuevo usuario al backend.
-    return this.http.post(`${this.apiUrl}/register`, usuario);
+  register(usuario: any): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    });
+    
+    return this.http.post(`${this.apiUrl}/register`, JSON.stringify(usuario), { headers });
   }
 
-  // ---------------------------------------------------------
-  // LOGOUT
-  // ---------------------------------------------------------
   logout(): void {
-    // Limpia datos guardados de sesión.
     if (this.isBrowser) {
       localStorage.removeItem('token');
       localStorage.removeItem('usuario');
+      this.loginEvent.emit();
     }
   }
 
-  // ---------------------------------------------------------
-  // TOKEN
-  // ---------------------------------------------------------
   getToken(): string | null {
-    // Si no es navegador, no usar localStorage.
-    if (!this.isBrowser) return null;
-
-    return localStorage.getItem('token');
+    return this.isBrowser ? localStorage.getItem('token') : null;
   }
 
-  // ---------------------------------------------------------
-  // OBTENER USUARIO
-  // ---------------------------------------------------------
   getUsuario(): any {
     if (!this.isBrowser) return null;
-
-    const raw = localStorage.getItem('usuario');
-
-    // Si no existe o es inválido, devolvemos null.
-    if (!raw || raw === 'undefined' || raw === 'null') {
-      return null;
-    }
-
-    // Intentamos parsear JSON del usuario guardado.
-    try {
-      return JSON.parse(raw);
-    } catch (e) {
-      // Si el JSON está corrupto, limpiamos y devolvemos null.
-      console.warn('JSON inválido en usuario, limpiando storage');
-      localStorage.removeItem('usuario');
-      return null;
-    }
+    const user = localStorage.getItem('usuario');
+    return user ? JSON.parse(user) : null;
   }
 
-  // ---------------------------------------------------------
-  // LOGIN STATUS
-  // ---------------------------------------------------------
   isLoggedIn(): boolean {
-    // Retorna true si hay token guardado.
-    if (!this.isBrowser) return false;
-    return !!localStorage.getItem('token');
+    return this.isBrowser && !!this.getToken();
   }
 
-  // ---------------------------------------------------------
-  // ADMIN CHECK
-  // ---------------------------------------------------------
   esAdmin(): boolean {
-    // Obtiene usuario y verifica su rol.
-    const usuario = this.getUsuario();
-    return usuario?.rol === 'admin';
+    const user = this.getUsuario();
+    return user && user.rol === 'admin';
   }
 }

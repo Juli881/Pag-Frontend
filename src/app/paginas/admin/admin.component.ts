@@ -51,6 +51,8 @@ export class AdminComponent implements OnInit {
       descripcion: ['', Validators.required],
       precio: [0, [Validators.required, Validators.min(1)]],
       stock: [0, Validators.required],
+      // Nuevo campo: tipo de producto (guitarra, amplificador, vinilo)
+      tipo: ['guitarra', Validators.required],
       imagen: [''] // Este campo solo se usa para mantener el archivo seleccionado.
     });
   }
@@ -86,6 +88,7 @@ export class AdminComponent implements OnInit {
     formData.append("descripcion", this.formulario.value.descripcion);
     formData.append("precio", this.formulario.value.precio);
     formData.append("stock", this.formulario.value.stock);
+    formData.append("tipo", this.formulario.value.tipo);
 
     // Solo enviamos la imagen si se seleccionó una nueva.
     if (this.archivoImagen) {
@@ -129,7 +132,8 @@ export class AdminComponent implements OnInit {
       nombre: producto.nombre,
       descripcion: producto.descripcion,
       precio: producto.precio,
-      stock: producto.stock
+      stock: producto.stock,
+      tipo: producto.tipo
     });
 
     // Arma la URL completa para mostrar la imagen previa.

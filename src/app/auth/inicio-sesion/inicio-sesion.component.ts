@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../servicios/auth.service';
 
 @Component({
@@ -33,34 +34,52 @@ export class InicioSesionComponent {
 
   // Método llamado al enviar el formulario de inicio de sesión.
   iniciarSesion(): void {
+    // Resetear mensajes de error previos
+    this.error = '';
 
-    // Validación básica: ambos campos deben estar completos.
+    // Validación de campos vacíos
     if (!this.usuario.email || !this.usuario.password) {
-      this.error = 'Por favor ingrese sus credenciales.';
+      this.error = 'Por favor ingrese su correo y contraseña.';
       return;
     }
 
-    // Llama al servicio de autenticación y espera la respuesta del backend.
+    // Validación de formato de email
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(this.usuario.email)) {
+      this.error = 'Por favor ingrese un correo electrónico válido.';
+      return;
+    }
+
+    // Mostrar estado de carga si es necesario
+    // this.cargando = true;
+
+    // Llamar al servicio de autenticación
     this.authService.login(this.usuario).subscribe({
-
-      // Si la petición es exitosa:
       next: (res) => {
-        // Limpiamos posibles errores previos.
-        this.error = '';
-
-        // Aviso rápido para el usuario (puede reemplazarse por un toast).
-        alert('Inicio de sesión exitoso');
-
-        // Redirige a la página de productos.
-        this.router.navigate(['/productos']);
+        // Obtener datos del usuario del localStorage
+        const user = JSON.parse(localStorage.getItem('usuario') || '{}');
+        
+        // Redirigir según el rol del usuario
+        if (user.rol === 'admin') {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/productos']);
+        }
       },
-
-      // Si ocurre un error (credenciales incorrectas o fallo del servidor):
-      error: (err) => {
-        console.error('Error al iniciar sesión', err);
-
-        // Mensaje destinado a mostrarse en la interfaz.
-        this.error = 'Credenciales incorrectas o error en el servidor.';
+      error: (error: any) => {
+        console.error('Error al iniciar sesión:', error);
+        
+        // Manejar diferentes tipos de errores
+        if (error.status === 401) {
+          this.error = 'Credenciales incorrectas. Verifique su correo y contraseña.';
+        } else if (error.status === 0) {
+          this.error = 'No se pudo conectar al servidor. Verifique su conexión a internet.';
+        } else {
+          this.error = 'Error al iniciar sesión. Por favor intente nuevamente.';
+        }
+        
+        // Resetear estado de carga si es necesario
+        // this.cargando = false;
       }
     });
   }

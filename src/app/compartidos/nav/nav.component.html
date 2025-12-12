@@ -1,97 +1,76 @@
-<nav class="navbar navbar-expand-lg">
+<nav class="nav-dark navbar navbar-expand-lg">
   <div class="container-fluid">
 
-    <!-- LOGO O NOMBRE -->
-    <a class="navbar-brand text-light fw-bold" routerLink="/inicio">
-      MiTienda
-    </a>
-
-    <!-- Botón menú responsive -->
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNav"
-      aria-controls="navbarNav"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- CONTENIDO DEL MENÚ -->
-    <div class="collapse navbar-collapse" id="navbarNav">
-
-      <!-- LINKS IZQUIERDA -->
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a routerLink="/inicio" routerLinkActive="active" class="nav-link">Inicio</a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/productos" routerLinkActive="active" class="nav-link">Productos</a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/ofertas" routerLinkActive="active" class="nav-link">Ofertas</a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/contacto" routerLinkActive="active" class="nav-link">Contacto</a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/favorito" routerLinkActive="active" class="nav-link">Favoritos</a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/carrito" routerLinkActive="active" class="nav-link">
-            Carrito <span class="badge bg-warning text-dark">{{ cantidadProductos }}</span>
-          </a>
-        </li>
-<li class="nav-item">
-          <a routerLink="/compras" routerLinkActive="active" class="nav-link">Compras</a>
-        </li>
-        <!-- ADMIN SOLO SI ES ADMIN -->
-        <li class="nav-item" *ngIf="usuario?.rol === 'admin'">
-          <a routerLink="/admin" routerLinkActive="active" class="nav-link text-warning fw-bold">
-            Admin
-          </a>
-        </li>
+    <!-- Ícono Menú Izquierda -->
+    <div class="dropdown me-3">
+      <button class="btn menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        ☰
+      </button>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" routerLink="/inicio">Inicio</a></li>
+        <li><a class="dropdown-item" routerLink="/productos">Productos</a></li>
+        <li><a class="dropdown-item" routerLink="/ofertas">Ofertas</a></li>
+        <li><a class="dropdown-item" routerLink="/contacto">Contacto</a></li>
+        <li><a class="dropdown-item" routerLink="/favorito">Favoritos</a></li>
+        <li><a class="dropdown-item" routerLink="/carrito">Carrito</a></li>
+        <li><a class="dropdown-item" routerLink="/compras">Mis Compras</a></li>
       </ul>
+    </div>
 
-      <!-- DERECHA: USUARIO + MODO OSCURO -->
-      <div class="d-flex align-items-center">
+    <!-- Logo / Marca estilo gótico -->
+    <div class="brand-title">
+      <a routerLink="/inicio">Under</a>
+    </div>
 
-        <!-- MODO OSCURO -->
-        <button class="btn btn-sm btn-outline-light me-3"
-                (click)="alternarModoOscuro()">
-          {{ modoOscuroActivado ? 'Modo Claro' : 'Modo Oscuro' }}
-        </button>
+    <!-- Menú derecha -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto d-flex align-items-center gap-3">
 
-        <!-- SI ESTÁ LOGUEADO -->
-        <ng-container *ngIf="authService.isLoggedIn(); else sinSesion">
-          
-          <!-- USUARIO (ya no se llama getUsuario() en el HTML) -->
-          <span class="user-label me-3">
-            {{ usuario?.nombre }} ({{ usuario?.rol }})
-          </span>
-
-          <button class="btn btn-sm btn-logout" (click)="logout()">
-            Cerrar sesión
+        <li><a class="nav-link" routerLink="/inicio">Inicio</a></li>
+        <li><a class="nav-link" routerLink="/productos">Productos</a></li>
+        <li><a class="nav-link" routerLink="/ofertas">Ofertas</a></li>
+        <li><a class="nav-link" routerLink="/contacto">Contacto</a></li>
+        <li><a class="nav-link" routerLink="/favorito">Favoritos</a></li>
+        
+        <!-- Enlace visible solo para administradores -->
+        <li *ngIf="authService.esAdmin()">
+          <a class="nav-link" routerLink="/admin">Admin</a>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-dark mode-toggle" (click)="alternarModoOscuro()">
+            <i class="fa-solid fa-moon">Modo Oscuro</i>
           </button>
-        </ng-container>
+        </li>
 
-        <!-- SI NO ESTÁ LOGUEADO -->
-        <ng-template #sinSesion>
-          <a routerLink="/login" class="btn btn-sm btn-outline-light me-2">
-            Iniciar sesión
+
+
+        <!-- Carrito -->
+        <li>
+          <a class="nav-link" routerLink="/carrito">
+            <i class="bi bi-cart"></i>
+            Carrito
+            <span class="badge bg-danger">{{ cantidadProductos }}</span>
           </a>
-          <a routerLink="/register" class="btn btn-sm btn-warning">
-            Registrarse
-          </a>
-        </ng-template>
-      </div>
+        </li>
+
+        <!-- Cuenta -->
+        <li class="dropdown">
+          <button class="btn account-btn dropdown-toggle" data-bs-toggle="dropdown">
+            Cuenta
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" routerLink="/login">Iniciar sesión</a></li>
+            <li><a class="dropdown-item" routerLink="/register">Registrarse</a></li>
+
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+
+            <li><a class="dropdown-item" routerLink="/compras">Mis compras</a></li>
+          </ul>
+        </li>
+
+      </ul>
     </div>
   </div>
 </nav>

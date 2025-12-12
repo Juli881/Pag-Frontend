@@ -1,59 +1,104 @@
-/* Barra de navegación más oscura */
-.navbar {
-  background: linear-gradient(90deg, #1a1a1d, #2d2d34);
-  padding: 12px 20px;
-  border-bottom: 2px solid #ffbe0b;
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap');
+
+/* NAVBAR */
+.nav-dark {
+  background-color: #000;
+  padding: 1rem 2rem;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+  z-index: 999;
 }
 
-/* Estilos generales de enlaces */
-.nav-link {
-  color: #f1f1f1 !important;
-  font-weight: 500;
-  margin-right: 15px;
-  transition: 0.3s ease;
+/* Logo estilo gótico */
+.brand-title {
+  font-family: 'UnifrakturCook', cursive;
+  font-size: 2.8rem;
+  flex-grow: 1;
 }
 
-/* Hover */
-.nav-link:hover {
-  color: #ffbe0b !important;
-  transform: translateY(-1px);
+.brand-title a {
+  color: #7a1d1d;
+  text-decoration: none;
+  transition: 0.3s;
 }
 
-/* Enlace activo */
-.active {
-  color: #ffbe0b !important;
-  font-weight: 600;
-  border-bottom: 2px solid #ffbe0b;
+.brand-title a:hover {
+  color: #b92e2e;
 }
 
-/* Nombre del usuario en el nav */
-.user-label {
-  color: #ffbe0b;
-  font-weight: bold;
-  margin-right: 15px;
+/* Ícono menú */
+.menu-btn {
+  background-color: transparent;
+  color: #aaa;
+  border: 1px solid #333;
+  font-family: 'Oswald', sans-serif;
+  cursor: pointer;
 }
 
-/* Botón cerrar sesión */
-.btn-logout {
-  border: 1px solid #ff5d5d;
-  color: #ff5d5d;
-  transition: 0.3s ease;
+.menu-btn:hover {
+  color: white;
+  border-color: #b92e2e;
 }
 
-.btn-logout:hover {
-  background-color: #ff5d5d;
+/* Dropdown */
+.dropdown-menu {
+  background-color: #1a1a1a;
+  border: none;
+  padding: .5rem 0;
+}
+
+.dropdown-item {
+  color: #ddd;
+  font-family: 'Oswald', sans-serif;
+  transition: 0.2s;
+}
+
+.dropdown-item:hover {
+  background-color: #2b2b2b;
   color: #fff;
 }
 
-/* Modo oscuro (cuando esté activado) */
-.dark-mode .navbar {
-  background: linear-gradient(90deg, #000000, #1a1a1a);
+/* Enlaces */
+.nav-link {
+  color: #e0e0e0 !important;
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 1px;
+  transition: color .2s;
 }
 
-.dark-mode .nav-link {
-  color: #dddddd !important;
+.nav-link:hover {
+  color: #d46c6c !important;
 }
 
-.dark-mode .nav-link:hover {
-  color: #ffbe0b !important;
+/* Cuenta */
+.account-btn {
+  background-color: transparent;
+  border: 1px solid #333;
+  color: #ccc;
+  font-family: 'Oswald', sans-serif;
+}
+
+.account-btn:hover {
+  border-color: #b92e2e;
+  color: white;
+}
+
+/* Badge carrito */
+.badge.bg-danger {
+  background-color: #7a1d1d !important;
+}
+/* Botón modo oscuro */
+.mode-toggle {
+  background-color: transparent;
+  border: 1px solid #7a1d1d;
+  color: #cfcfcf;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: 0.3s;
+  font-family: 'Oswald', sans-serif;
+}
+
+.mode-toggle:hover {
+  background-color: #7a1d1d;
+  color: white;
 }

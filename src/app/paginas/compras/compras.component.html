@@ -1,5 +1,5 @@
 <div class="container mt-4">
-
+<!--Historial de compras-->
   <h2 class="mb-4">Historial de Compras</h2>
 
   <div *ngIf="cargando">Cargando compras...</div>
@@ -21,15 +21,70 @@
       <p class="mb-1">
         <strong>Fecha:</strong> {{ c.fecha }} <br>
         <strong>Total:</strong> ${{ c.total }} <br>
-        <strong>Ítems:</strong> {{ c.items?.length }}
+        <span *ngIf="(c.detalles?.length || 0) > 0">{{ c.detalles?.length }}</span>
+        <small *ngIf="c.detalles_compra && c.detalles_compra.length > 0">(detalles_compra: {{ c.detalles_compra.length }})</small>
       </p>
 
-      <a
-        class="btn btn-primary btn-sm"
-        [routerLink]="['/ticket', c.id_compra]"
-      >
-        Ver Ticket
-      </a>
+      <div class="btn-group" role="group">
+        <button 
+          class="btn btn-outline-primary btn-sm"
+          (click)="toggleDetalles(c)"
+          [disabled]="cargandoDetalles"
+        >
+          <span *ngIf="cargandoDetalles && compraSeleccionada?.id_compra === c.id_compra" class="spinner-border spinner-border-sm me-1"></span>
+          {{ compraSeleccionada?.id_compra === c.id_compra ? 'Ocultar' : 'Ver' }} Detalles
+        </button>
+        
+        <a
+          class="btn btn-primary btn-sm"
+          [routerLink]="['/ticket', c.id_compra]"
+        >
+          Ver Ticket
+        </a>
+      </div>
+
+      <!-- Detalles de la compra -->
+      <div class="mt-3" *ngIf="compraSeleccionada?.id_compra === c.id_compra">
+        <h6>Detalles de la compra:</h6>
+        
+        <!-- Loading state -->
+        <div *ngIf="cargandoDetalles" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm me-2"></div>
+          Cargando detalles...
+        </div>
+        
+        <!-- Debug info -->
+        <div class="alert alert-info" *ngIf="!cargandoDetalles && compraSeleccionada.detalles_compra">
+          <small>DEBUG: detalles_compra tiene {{ compraSeleccionada.detalles_compra?.length }} items</small>
+        </div>
+        
+        <!-- Tabla de detalles -->
+        <div class="table-responsive" *ngIf="!cargandoDetalles && compraSeleccionada.detalles_compra && compraSeleccionada.detalles_compra.length > 0">
+          <table class="table table-sm table-striped">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let detalle of compraSeleccionada.detalles_compra">
+                <td>{{ detalle.nombre || 'Producto #' + detalle.id_producto }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>${{ detalle.precio_unitario }}</td>
+                <td>${{ detalle.subtotal }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Mensaje cuando no hay detalles -->
+        <div class="alert alert-warning" *ngIf="!cargandoDetalles && (!compraSeleccionada.detalles_compra || compraSeleccionada.detalles_compra.length === 0)">
+          <p class="mb-0">No hay detalles disponibles para esta compra.</p>
+        </div>
+      </div>
 
     </div>
 

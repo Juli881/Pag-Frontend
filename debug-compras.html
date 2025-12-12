@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Compras API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Debug - API de Compras</h1>
+    
+    <div class="section">
+        <h2>1. Verificar Token en localStorage</h2>
+        <button onclick="checkToken()">Verificar Token</button>
+        <div id="token-result"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Probar API Endpoint</h2>
+        <button onclick="testAPI()">Probar /compras</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Verificar estado del Backend</h2>
+        <button onclick="testBackend()">Probar Backend</button>
+        <div id="backend-result"></div>
+    </div>
+
+    <script>
+        function checkToken() {
+            const token = localStorage.getItem('token');
+            const resultDiv = document.getElementById('token-result');
+            
+            if (token) {
+                resultDiv.innerHTML = `
+                    <div class="success">Token encontrado:</div>
+                    <pre>${token}</pre>
+                    <div>Longitud: ${token.length} caracteres</div>
+                `;
+            } else {
+                resultDiv.innerHTML = '<div class="error">No hay token en localStorage</div>';
+            }
+        }
+
+        async function testAPI() {
+            const token = localStorage.getItem('token');
+            const resultDiv = document.getElementById('api-result');
+            
+            if (!token) {
+                resultDiv.innerHTML = '<div class="error">No hay token para autenticación</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost/api_proyecto/public/compras', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="${response.ok ? 'success' : 'error'}">
+                        Status: ${response.status} ${response.statusText}
+                    </div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                    <div>Respuesta contiene ${Array.isArray(data) ? data.length : 0} compras</div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">Error de conexión:</div>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backend-result');
+            
+            try {
+                const response = await fetch('http://localhost/api_proyecto/public', {
+                    method: 'GET'
+                });
+
+                resultDiv.innerHTML = `
+                    <div class="${response.ok ? 'success' : 'error'}">
+                        Backend Status: ${response.status} ${response.statusText}
+                    </div>
+                    <div>El backend está respondiendo</div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">Error al conectar con backend:</div>
+                    <pre>${error.message}</pre>
+                    <div>Verifica que el backend esté corriendo en http://localhost/api_proyecto/public</div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

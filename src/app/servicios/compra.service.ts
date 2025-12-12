@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -40,6 +41,38 @@ export class CompraService {
       { headers: this.getAuthHeaders() }
     );
   }
+
+  obtenerDetallesCompra(idCompra: number): Observable<any> {
+  // Try different endpoint formats
+  const endpoints = [
+    `${this.apiUrl}/compras/${idCompra}`,  // Most common format
+    `${this.apiUrl}/compras/detalle/${idCompra}`,
+    `${this.apiUrl}/compras/${idCompra}/detalle`,
+    `${this.apiUrl}/api/compras/${idCompra}`
+  ];
+
+  // Try each endpoint until one works
+  const tryEndpoint = (index = 0): Observable<any> => {
+    if (index >= endpoints.length) {
+      return throwError(() => new Error('No se pudo encontrar el endpoint de detalles'));
+    }
+
+    const url = endpoints[index];
+    console.log(`Intentando con el endpoint: ${url}`);
+    
+    return this.http.get(url, { 
+      headers: this.getAuthHeaders(),
+      observe: 'response'
+    }).pipe(
+      catchError(() => {
+        // Try the next endpoint if this one fails
+        return tryEndpoint(index + 1);
+      })
+    );
+  };
+
+  return tryEndpoint();
+}
 
   // ---------------------------------------------------------
   // HEADERS DE AUTORIZACIÓN

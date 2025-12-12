@@ -1,46 +1,144 @@
-<div class="container my-5">
-  <h2 class="text-center mb-4">Nuestros Productos</h2>
+<!-- productos.component.html -->
+<div class="productos-container">
+  <h1 class="titulo-principal">Nuestros Productos</h1>
 
-  <!-- Spinner de carga -->
-  <div *ngIf="cargando" class="text-center py-5">
-    <div class="spinner-border text-primary" role="status"></div>
-    <p class="mt-3">Cargando productos...</p>
+  <!-- Loading -->
+  <div *ngIf="cargando" class="mensaje-cargando">
+    <div class="spinner"></div>
+    <p>Cargando productos...</p>
   </div>
 
-  <!-- Mensaje de error -->
-  <div *ngIf="error" class="alert alert-danger text-center">{{ error }}</div>
+  <!-- Error -->
+  <div *ngIf="error" class="mensaje-error">
+    <h3>Error</h3>
+    <p>{{ error }}</p>
+  </div>
 
-  <!-- Listado de productos -->
-  <div class="row g-4">
-    <div *ngFor="let producto of productos" class="col-md-4">
-      <div class="card h-100 shadow-sm">
-        <img
-          [src]="'http://localhost/api_proyecto/public/uploads/' + producto.imagen"
-          class="card-img-top"
-          alt="{{ producto.nombre }}"
-          style="object-fit: cover; height: 220px;"
-        />
-        <div class="card-body d-flex flex-column">
-          <h5 class="card-title">{{ producto.nombre }}</h5>
-          <p class="card-text text-muted">{{ producto.descripcion }}</p>
-          <p class="fw-bold mt-auto">Precio: ${{ producto.precio | number:'1.2-2' }}</p>
+  <!-- Filtros -->
+  <div *ngIf="!cargando && !error" class="filtros-container">
+    <h3>Filtrar Productos</h3>
+    
+    <div class="filtro-grupo">
+      <label>Buscar</label>
+      <input type="text" 
+             class="filtro-input" 
+             [(ngModel)]="filtroBusqueda"
+             placeholder="Nombre o descripción...">
+    </div>
 
-          <!-- Botones de acción -->
-          <div class="mt-3 d-flex justify-content-between">
-            <button
-              class="btn btn-success btn-sm me-2"
-              (click)="agregarAlCarrito(producto)"
-            >
-              <i class="bi bi-cart-plus"></i> Agregar al carrito
-            </button>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="filtro-grupo">
+          <label>Tipo de producto</label>
+          <select class="filtro-select" [(ngModel)]="filtroTipo">
+            <option *ngFor="let tipo of tiposDisponibles" [value]="tipo">
+              {{ tipo === 'todos' ? 'Todos los tipos' : tipo }}
+            </option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="filtro-grupo">
+          <label>Ordenar por</label>
+          <select class="filtro-select" [(ngModel)]="ordenarPor">
+            <option value="nombre">Nombre (A-Z)</option>
+            <option value="nombre-desc">Nombre (Z-A)</option>
+            <option value="precio-asc">Precio: Menor a mayor</option>
+            <option value="precio-desc">Precio: Mayor a menor</option>
+          </select>
+        </div>
+      </div>
+    </div>
 
-            <button
-              class="btn btn-outline-danger btn-sm"
-              (click)="agregarAFavoritos(producto)"
-            >
-              <i class="bi bi-heart"></i> Agregar a favoritos
-            </button>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="filtro-grupo">
+          <label>Precio mínimo</label>
+          <input type="number" 
+                 class="filtro-input" 
+                 [(ngModel)]="filtroMinPrecio"
+                 placeholder="Mínimo">
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="filtro-grupo">
+          <label>Precio máximo</label>
+          <input type="number" 
+                 class="filtro-input" 
+                 [(ngModel)]="filtroMaxPrecio"
+                 placeholder="Máximo">
+        </div>
+      </div>
+    </div>
+
+    <div class="botones-filtros">
+      <button class="btn-filtro btn-aplicar" (click)="aplicarFiltros()">
+        Aplicar Filtros
+      </button>
+      <button class="btn-filtro btn-limpiar" (click)="limpiarFiltros()">
+        Limpiar Filtros
+      </button>
+    </div>
+  </div>
+
+  <!-- Contador de productos -->
+  <div *ngIf="!cargando && !error && productosFiltrados.length > 0" class="contador-productos">
+    Mostrando <span>{{productosFiltrados.length}}</span> de <span>{{productos.length}}</span> productos
+  </div>
+
+  <!-- Mensaje si no hay productos -->
+  <div *ngIf="!cargando && !error && productosFiltrados.length === 0" class="mensaje-vacio">
+    <h3>No se encontraron productos</h3>
+    <p>Intenta con otros filtros o busca algo diferente</p>
+    <button class="btn-filtro btn-aplicar" (click)="limpiarFiltros()">
+      Ver todos los productos
+    </button>
+  </div>
+
+  <!-- Grid de productos -->
+  <div class="productos-lista" *ngIf="!cargando && !error && productosFiltrados.length > 0">
+    <div class="producto-card" *ngFor="let p of productosFiltrados">
+      <!-- Badge de tipo -->
+      <div *ngIf="p.tipo" class="badge-tipo">
+        {{p.tipo}}
+      </div>
+
+      <!-- Imagen -->
+      <div class="producto-imagen-container">
+        <img [src]="'assets/' + p.imagen" 
+             [alt]="p.nombre"
+             class="producto-imagen">
+      </div>
+
+      <!-- Información -->
+      <div class="producto-info">
+        <h3 class="producto-nombre">{{ p.nombre }}</h3>
+        <p class="producto-descripcion">{{ p.descripcion }}</p>
+        
+        <div class="producto-detalles">
+          <div class="precio">${{ p.precio | number:'1.2-2' }}</div>
+          <div class="stock-info">
+            <span [ngClass]="p.stock > 0 ? 'disponible' : 'no-disponible'">
+              {{ p.stock > 0 ? 'Disponible' : 'Agotado' }}
+            </span>
+            <span *ngIf="p.stock > 0">({{ p.stock }})</span>
           </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="botones-accion">
+          <button class="btn-accion btn-carrito" 
+                  (click)="agregarAlCarrito(p)"
+                  [disabled]="p.stock <= 0">
+            <i>🛒</i> Añadir
+          </button>
+          <button class="btn-accion btn-favorito" 
+                  (click)="agregarAFavoritos(p)"
+                  [disabled]="p.stock <= 0">
+            <i>♡</i> Favorito
+          </button>
         </div>
       </div>
     </div>

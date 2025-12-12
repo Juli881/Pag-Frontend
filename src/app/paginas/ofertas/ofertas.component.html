@@ -1,0 +1,55 @@
+<div class="ofertas-page">
+  <section class="oferta-hero">
+    <div class="badge">Solo por tiempo limitado</div>
+    <h1>2x1 en Vinilos</h1>
+    <p class="subtitulo">
+      Llevate 2 vinilos y paga solo 1. El producto de menor valor es totalmente gratis.
+    </p>
+  </section>
+
+  <section class="oferta-detalle">
+    <h2>¿Cómo funciona?</h2>
+    <ul>
+      <li>Agrega <strong>al menos 2 productos</strong> de tipo <strong>vinilo</strong> al carrito.</li>
+      <li>En el checkout se aplica el <strong>descuento 2x1</strong> automáticamente.</li>
+      <li>El vinilo de menor precio queda <strong>gratis</strong>.</li>
+    </ul>
+
+    <div class="nota">
+      Promo válida solo para productos de la categoría vinilo. No acumulable con otras promociones.
+    </div>
+  </section>
+
+  <!-- Estado de carga / error -->
+  <div class="estado" *ngIf="cargando">Cargando vinilos en oferta...</div>
+  <div class="estado error" *ngIf="!cargando && error">{{ error }}</div>
+
+  <!-- Lista de vinilos en oferta -->
+  <section class="lista-vinilos" *ngIf="!cargando && !error">
+    <h2>Vinilos en promoción</h2>
+
+    <p *ngIf="vinilos.length === 0">
+      No hay vinilos disponibles en este momento.
+    </p>
+
+    <div class="vinilos-grid" *ngIf="vinilos.length > 0">
+      <div class="vinilo-card" *ngFor="let v of vinilos">
+        <div class="vinilo-imagen" *ngIf="v.imagen">
+          <img [src]="'assets/' + v.imagen" [alt]="v.nombre">
+        </div>
+
+        <div class="vinilo-info">
+          <h3>{{ v.nombre }}</h3>
+          <p class="precio">${{ v.precio }}</p>
+          <p class="stock" *ngIf="v.stock > 0">Stock: {{ v.stock }}</p>
+          <p class="stock agotado" *ngIf="v.stock <= 0">Agotado</p>
+
+          <button class="btn-ver-vinilos" (click)="agregarAlCarrito(v)" [disabled]="v.stock <= 0">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+

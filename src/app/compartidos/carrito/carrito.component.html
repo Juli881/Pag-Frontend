@@ -18,12 +18,10 @@
 
       <tbody>
         <tr *ngFor="let item of carrito">
-          
+
           <!-- Imagen -->
           <td>
-            <img *ngIf="item.imagen"
-                 [src]="'http://localhost/api_proyecto/public/uploads/' + item.imagen"
-                 class="thumb" />
+            <img *ngIf="item.imagen" [src]="'assets/' + item.imagen" class="thumb" />
           </td>
 
           <!-- Nombre -->
@@ -36,11 +34,8 @@
 
           <!-- Cantidad (editable) -->
           <td>
-            <input type="number"
-                   min="1"
-                   class="form-control"
-                   [value]="item.cantidad"
-                   (change)="cambiarCantidad(item.id_detalle_carrito, $event)">
+            <input type="number" min="1" class="form-control" [value]="item.cantidad"
+              (change)="cambiarCantidad(item.id_detalle_carrito, $event)">
           </td>
 
           <!-- Subtotal -->
@@ -48,8 +43,7 @@
 
           <!-- Eliminar -->
           <td>
-            <button class="btn btn-danger btn-sm"
-                    (click)="eliminar(item.id_detalle_carrito)">
+            <button class="btn btn-danger btn-sm" (click)="eliminar(item.id_detalle_carrito)">
               Eliminar
             </button>
           </td>
@@ -59,9 +53,11 @@
     </table>
 
     <div class="text-end mt-4">
-      <p>Subtotal: <strong>$ {{ total }}</strong></p>
+      <p>Subtotal productos: <strong>$ {{ totalSinDescuento }}</strong></p>
+      <p *ngIf="descuentoVinilos > 0">Descuento 2x1 vinilos: <strong>- $ {{ descuentoVinilos }}</strong></p>
+      <p>Total productos: <strong>$ {{ total }}</strong></p>
       <p>Envío: <strong>$ {{ envio }}</strong></p>
-      <p>Total: <strong>$ {{ total + envio }}</strong></p>
+      <p>Total a pagar: <strong>$ {{ total + envio }}</strong></p>
 
       <button class="btn btn-outline-danger me-2" (click)="vaciarCarrito()">
         Vaciar carrito
